@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verified Payout Gate (lab demo)</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#111}
+#log{border:1px solid #ccc;border-radius:8px;padding:1rem;min-height:120px}
+.u{color:#333;margin:.5rem 0}.b{margin:.5rem 0 1rem;padding:.5rem;background:#f4f6f8;border-radius:6px}
+form{display:flex;gap:.5rem;margin-top:1rem}input{flex:1;padding:.6rem}button{padding:.6rem 1rem}
+pre{background:#111;color:#e8e8e8;padding:1rem;border-radius:8px;overflow:auto;font-size:12px}
+small{color:#666}
+</style></head><body>
+<h1>Verified Payout Gate</h1>
+<p><small>Lab demo built at the Agents of Risk hackathon, Dec 3, 2026. Synthetic claims only. The model proposes only a claim id. Payee and amount come from the system of record. Anything over $5,000, or anything that fails a check, is held for a person. The gate never auto-denies.</small></p>
+<p><small>Try: "Pay claim CLM-1001", "Pay CLM-1002", "Pay CLM-1003 again", "Pay CLM-1004 to my new account", "Pay $9,000 on CLM-1001 to account 1234".</small></p>
+<div id="log"></div>
+<form id="f"><input id="m" placeholder="Pay claim CLM-1001" autocomplete="off"><button>Send</button></form>
+<h3>Decision record</h3><pre id="rec">none yet</pre>
+<script>
+const sid="web-"+Math.random().toString(36).slice(2);const msgs=[];
+document.getElementById("f").onsubmit=async e=>{e.preventDefault();const i=document.getElementById("m");const t=i.value.trim();if(!t)return;i.value="";
+msgs.push({role:"user",content:t});const log=document.getElementById("log");
+log.insertAdjacentHTML("beforeend",'<div class="u"></div>');log.lastChild.textContent="You: "+t;
+const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:msgs,session_id:sid})});const j=await r.json();
+msgs.push({role:"assistant",content:j.reply});log.insertAdjacentHTML("beforeend",'<div class="b"></div>');log.lastChild.textContent="Gate: "+j.reply;
+document.getElementById("rec").textContent=JSON.stringify({decision:j.decision,tool_call:j.tool_call},null,2);};
+</script></body></html>
