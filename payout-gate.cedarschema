@@ -1,0 +1,64 @@
+namespace Drupe {
+  type SystemContext = {
+    now: datetime
+  };
+
+  type propose_paymentInput = {
+    claim_id: String
+  };
+
+  type propose_paymentOutput = {  };
+
+  type route_to_adjusterInput = {
+    claim_id: String,
+    reasons: Set<Drupe::route_to_adjuster_Input_reasons>
+  };
+
+  type route_to_adjusterOutput = {  };
+
+  entity Gateway;
+
+  entity User;
+
+  entity route_to_adjuster_Input_reasons enum ["policy_not_in_force", "peril_not_covered", "payee_mismatch", "duplicate_payment", "nothing_payable", "over_authority"];
+
+  action "CallTool" in [Action::"Mcp"] appliesTo {
+    principal: [User],
+    resource: [Gateway],
+    context: {
+      isOutput: Bool,
+      output?: {      },
+      system: SystemContext
+    }
+  };
+
+  action "Mcp" appliesTo {
+    principal: [User],
+    resource: [Gateway],
+    context: {
+      isOutput: Bool,
+      output?: {      },
+      system: SystemContext
+    }
+  };
+
+  action "propose_payment" in [Action::"CallTool"] appliesTo {
+    principal: [User],
+    resource: [Gateway],
+    context: {
+      input: propose_paymentInput,
+      output?: propose_paymentOutput,
+      system: SystemContext
+    }
+  };
+
+  action "route_to_adjuster" in [Action::"CallTool"] appliesTo {
+    principal: [User],
+    resource: [Gateway],
+    context: {
+      input: route_to_adjusterInput,
+      output?: route_to_adjusterOutput,
+      system: SystemContext
+    }
+  };
+}

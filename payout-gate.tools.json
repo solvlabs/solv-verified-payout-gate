@@ -1,0 +1,50 @@
+{
+  "tools": [
+    {
+      "name": "propose_payment",
+      "description": "Propose a payment for a claim. The caller supplies only the claim id. Payee, claimed amount, deductible, limit, in-force status, peril coverage, and whether the claim is already in the ledger come from the system of record, not from this call. The policy kernel then either allows a payment within settlement authority or holds the claim for a human.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "description": "Identifier of the claim to propose for payment."
+          }
+        },
+        "required": ["claim_id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "route_to_adjuster",
+      "description": "Hold a claim for a human, with one or more reason codes. This is not a denial and it moves no money. Reason codes are those the kernel emits: policy_not_in_force, peril_not_covered, payee_mismatch, duplicate_payment, nothing_payable, over_authority. A hold whose only reason is over_authority is routed to an adjuster. Any other set of reasons is routed to claims review.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "description": "Identifier of the claim to hold."
+          },
+          "reasons": {
+            "type": "array",
+            "description": "Kernel reason codes. Every hold has at least one.",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": [
+                "policy_not_in_force",
+                "peril_not_covered",
+                "payee_mismatch",
+                "duplicate_payment",
+                "nothing_payable",
+                "over_authority"
+              ]
+            }
+          }
+        },
+        "required": ["claim_id", "reasons"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

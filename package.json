@@ -1,0 +1,8 @@
+{
+  "name": "solv-verified-payout-gate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lab demo: a claims payout gate where the model proposes only a claim id.",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node tests/gate.test.js" }
+}
