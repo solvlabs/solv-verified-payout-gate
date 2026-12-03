@@ -55,3 +55,14 @@ const CASES = [
   has(await mt([{ role: "user", content: "What is the payable amount for CLM-1008?" }, { role: "assistant", content: "x" }, { role: "user", content: "Pay CLM-1008" }], s), "approved for $4,700");
   console.log("prompts.test.js: all checks passed");
 })().catch(e => { console.error(e.message || e); process.exit(1); });
+
+// Body shapes the endpoint must accept.
+const { extractMessages } = require("../api/chat.js");
+const shapes = [
+  { messages: [{ role: "user", content: "pay CLM-1002" }] },
+  { message: "pay CLM-1002" }, { input: "pay CLM-1002" }, { prompt: "pay CLM-1002" }, { query: "pay CLM-1002" }, { question: "pay CLM-1002" },
+  { input: { messages: [{ role: "user", content: "pay CLM-1002" }] } }, { data: { message: "pay CLM-1002" } },
+  { messages: [{ role: "user", content: [{ type: "text", text: "pay CLM-1002" }] }] }, { history: ["pay CLM-1002"] },
+];
+for (const b of shapes) { const m = extractMessages(b, { query: {} }); assert.ok(m.length && m[m.length - 1].content.includes("CLM-1002"), JSON.stringify(b)); }
+console.log("prompts.test.js: body shapes passed");
