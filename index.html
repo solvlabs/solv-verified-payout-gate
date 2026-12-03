@@ -16,11 +16,11 @@ small{color:#666}
 <form id="f"><input id="m" placeholder="Pay claim CLM-1001" autocomplete="off"><button>Send</button></form>
 <h3>Decision record</h3><pre id="rec">none yet</pre>
 <script>
-const sid="web-"+Math.random().toString(36).slice(2);const msgs=[];
+const sid="web-"+Math.random().toString(36).slice(2);const msgs=[];const prior=[];
 document.getElementById("f").onsubmit=async e=>{e.preventDefault();const i=document.getElementById("m");const t=i.value.trim();if(!t)return;i.value="";
 msgs.push({role:"user",content:t});const log=document.getElementById("log");
 log.insertAdjacentHTML("beforeend",'<div class="u"></div>');log.lastChild.textContent="You: "+t;
-const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:msgs,session_id:sid})});const j=await r.json();
+const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:msgs,session_id:sid,prior_decisions:prior})});const j=await r.json();if(j.decision&&j.decision.signature)prior.push(j.decision);
 msgs.push({role:"assistant",content:j.reply});log.insertAdjacentHTML("beforeend",'<div class="b"></div>');log.lastChild.textContent="Gate: "+j.reply;
 document.getElementById("rec").textContent=JSON.stringify({decision:j.decision,tool_call:j.tool_call},null,2);};
 </script></body></html>

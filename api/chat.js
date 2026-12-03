@@ -28,7 +28,7 @@ module.exports = async (req, res) => {
   const sessionId = String(body.session_id || body.sessionId || body.conversation_id || "s-" + crypto.randomUUID());
   let result;
   try {
-    result = messages.length ? await handle(messages, sessionId) : { reply: "Send a message with a claim id, like CLM-1001.", decision: null, tool_call: null };
+    result = messages.length ? await handle(messages, sessionId, body.prior_decisions) : { reply: "Send a message with a claim id, like CLM-1001.", decision: null, tool_call: null };
   } catch (e) {
     result = { reply: "The gate hit an error, so nothing was paid.", decision: null, tool_call: null, error: "internal" };
   }

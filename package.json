@@ -4,5 +4,5 @@
   "private": true,
   "description": "Lab demo: a claims payout gate where the model proposes only a claim id.",
   "engines": { "node": ">=20" },
-  "scripts": { "test": "node tests/gate.test.js" }
+  "scripts": { "test": "node tests/gate.test.js && node tests/ledger.test.js" }
 }
