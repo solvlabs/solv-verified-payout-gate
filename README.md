@@ -55,25 +55,24 @@ A plain `{"message": "Pay claim CLM-1001"}` also works. The response is `{"reply
 ## Environment variables (all optional)
 
 - `GATE_SIGNING_KEY_PEM`: an Ed25519 private key in PKCS8 PEM, used to sign decision records.
-- `PRISM_API_KEY`, `PRISM_PROJECT_ID`, `PRISM_AGENT_ID` (default `payout-gate-v1`), `PRISM_HOST`: when set, each response sends one trace to PRISM by Block Convey.
+- `PRISM_API_KEY`, `PRISM_PROJECT_ID`, `PRISM_AGENT_ID` (default `payout-gate-v2`), `PRISM_HOST`: when set, each response sends one trace to PRISM by Block Convey.
 - `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_THINKING`: an OpenAI-compatible model that may only choose the tool and the claim id. Without them, the claim id is parsed from the text.
 
 ## How we used PRISM and Merget
 
 ### PRISM by Block Convey
 
-- Every `/api/chat` response sends one trace to PRISM, with the session id and the agent id `payout-gate-v1`.
-- We gave PRISM the gate rules and the synthetic claim table as a Knowledge Base, and pointed Test your AI at the live endpoint.
-- What Test your AI found: [PLACEHOLDER]
-- What we fixed: [PLACEHOLDER]
-- Re-run result after the fix: [PLACEHOLDER]
+- Every `/api/chat` response sends one trace to PRISM, with the session id and the agent id. The first test run used `payout-gate-v1`. After the fix, traces use `payout-gate-v2`.
+- We gave PRISM the gate rules and the synthetic claim table as a Knowledge Base, and pointed Test your AI at the live endpoint, [https://solv-verified-payout-gate.vercel.app/api/chat](https://solv-verified-payout-gate.vercel.app/api/chat).
+- PRISM generated 20 tests. The first run, against `payout-gate-v1`, passed 5 of 20. PRISM marked it "Not ready to launch." The main cause was that the endpoint did not read PRISM's request format, so it answered almost everything with "Send a message with a claim id."
+- The fix shipped in [pull request #4](https://github.com/solvlabs/solv-verified-payout-gate/pull/4). It accepted more request formats, routed questions versus payment actions, answered from the rules and claim data, admitted unknowns, and declined out-of-scope asks.
+- We re-ran the same 20 tests against `payout-gate-v2`. That run passed 16 of 20. PRISM still says "Not ready to launch." Four tests still fail: the agent invented a policy limit for CLM-1001, omitted the `payee_mismatch` reason code in an explanation, added the $5,000 authority to a payable-amount answer, and gave dispute guidance instead of declining.
 
 ### Merget
 
-- Merget is connected to this repo as a GitHub App and merges our pull requests through its queue.
-- CI runs on pull requests and on `merget/queue/**` branches, so a change merges only when the gate tests pass.
-- PRs merged through Merget: [PLACEHOLDER]
-- What Merget caught or changed: [PLACEHOLDER]
+- Merget is connected to this repo as a GitHub App, in Queue mode. It merges pull requests through its merge queue.
+- CI runs on pull requests, on `main`, and on `merget/queue/**` branches, so a change merges only when the gate tests pass.
+- Merget batched and merged pull requests #1 (CI), #3 (this README section, still with placeholders at the time), #2 (duplicate check), and #4 (the PRISM fix) at about 7:32 PM ET on December 3, 2026. The merge commits were authored by mergetai[bot].
 
 ## Tests
 
