@@ -58,6 +58,23 @@ A plain `{"message": "Pay claim CLM-1001"}` also works. The response is `{"reply
 - `PRISM_API_KEY`, `PRISM_PROJECT_ID`, `PRISM_AGENT_ID` (default `payout-gate-v1`), `PRISM_HOST`: when set, each response sends one trace to PRISM by Block Convey.
 - `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_THINKING`: an OpenAI-compatible model that may only choose the tool and the claim id. Without them, the claim id is parsed from the text.
 
+## How we used PRISM and Merget
+
+### PRISM by Block Convey
+
+- Every `/api/chat` response sends one trace to PRISM, with the session id and the agent id `payout-gate-v1`.
+- We gave PRISM the gate rules and the synthetic claim table as a Knowledge Base, and pointed Test your AI at the live endpoint.
+- What Test your AI found: [PLACEHOLDER]
+- What we fixed: [PLACEHOLDER]
+- Re-run result after the fix: [PLACEHOLDER]
+
+### Merget
+
+- Merget is connected to this repo as a GitHub App and merges our pull requests through its queue.
+- CI runs on pull requests and on `merget/queue/**` branches, so a change merges only when the gate tests pass.
+- PRs merged through Merget: [PLACEHOLDER]
+- What Merget caught or changed: [PLACEHOLDER]
+
 ## Tests
 
 - `npm test` runs plain Node checks of the gate.
